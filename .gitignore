@@ -44,5 +44,4 @@ Thumbs.db
 coverage/
 .nyc_output/
 
-# Respaldos locales
-teisworkapp_backup.sql
+DEPLOY.md
