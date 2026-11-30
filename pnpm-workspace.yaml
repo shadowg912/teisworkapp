@@ -1,2 +1,7 @@
+packages:
+  - .
+  - backend
+
 allowBuilds:
+  bcrypt: true
   esbuild: false

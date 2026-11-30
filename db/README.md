@@ -22,8 +22,8 @@ DB_URL=postgresql://usuario:clave@host:5432/teisworkapp
 ## Comandos
 
 ```bash
-npm run db:migrate  # aplica las migraciones pendientes
-npm run db:status   # muestra aplicadas y pendientes
+pnpm db:migrate  # aplica las migraciones pendientes
+pnpm db:status   # muestra aplicadas y pendientes
 ```
 
 El runner guarda el checksum de cada migración. Si un archivo ya aplicado cambia, la ejecución falla: crea una migración nueva en lugar de editarlo.

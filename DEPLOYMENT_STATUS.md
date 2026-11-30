@@ -14,10 +14,10 @@ This document provides the current state of the deployment infrastructure, synch
 | Lockfile | **pnpm-lock.yaml** | 105KB, active lockfile |
 | Old lockfile | `package-lock.json` | 182KB, historical (npm era) |
 | Workspace config | **pnpm-workspace.yaml** | Present, `allowBuilds: { esbuild: false }` |
-| `packageManager` field | **MISSING** | Not declared in root `package.json`. Should be added: `"packageManager": "pnpm/12.21.0"` |
+| `packageManager` field | **CONFIRMED** | Declared in root `package.json` as `"pnpm@12.23.0"`. All dependency operations must use pnpm. |
 | Project scripts | Mixed | `package.json` scripts still reference `npm` (e.g., `npm run dev`), but pnpm is the running package manager |
 
-**Action:** Add `"packageManager": "pnpm/12.21.0"` to root `package.json`. All dependency operations must use pnpm.
+**Action:** The `packageManager` field `"pnpm@12.23.0"` is already declared in root `package.json`. All dependency operations must use pnpm.
 
 ---
 

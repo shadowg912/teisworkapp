@@ -1,6 +1,6 @@
 # Memoria del proyecto — TEIS workapp
 
-**Última actualización:** 2026-11-20  
+**Última actualización:** 2026-11-28
 **Uso:** punto de referencia para retomar el desarrollo. No sustituye al PRD, TAD, DLS ni al registro de decisiones.
 
 ## Estado en una frase
@@ -19,6 +19,7 @@ Frontend web/Android navegable y **sin datos de demostración**. Finanzas, Objet
 - Sincronización: PowerSync configurado (cliente listo, servidor pendiente de despliegue).
 - Sin Supabase. Sin ORM.
 - Tema oscuro predeterminado y tema claro manual.
+- **Package manager: pnpm 12.23.0**.
 
 ## Implementado
 
@@ -174,11 +175,11 @@ No convertir propuestas en decisiones aprobadas sin confirmación del responsabl
 
 Última ejecución correcta:
 
-- `npm test`: **10 archivos, 34 pruebas aprobadas**.
-- `npm run typecheck`: sin errores (frontend y backend).
-- `npm run build`: compilación de producción correcta.
-- `npm run db:migrate`: migraciones aplicadas.
-- `npm run db:status`: base al día.
+- `pnpm test`: **10 archivos, 34 pruebas aprobadas**.
+- `pnpm run typecheck`: sin errores (frontend y backend).
+- `pnpm run build`: compilación de producción correcta.
+- `pnpm run db:migrate`: migraciones aplicadas.
+- `pnpm run db:status`: base al día.
 - Prueba de humo SQL: stock, inmutabilidad y objetivo único correctos.
 - Prueba manual del backend: login, creación de movimiento, objetivo, producto y movimiento de inventario responden correctamente con JWT.
 
@@ -193,10 +194,10 @@ No convertir propuestas en decisiones aprobadas sin confirmación del responsabl
 ## Cómo retomar
 
 1. Leer este archivo y `docs/decisions.md`.
-2. Ejecutar `npm install` si hace falta.
-3. Ejecutar `npm test`, `npm run typecheck` y `npm run build`.
-4. Ejecutar `npm run db:status`; aplicar migraciones con `npm run db:migrate` si hay pendientes.
-5. Revisar las pantallas con `npm run dev`.
+2. Ejecutar `pnpm install` si hace falta.
+3. Ejecutar `pnpm test`, `pnpm run typecheck` y `pnpm run build`.
+4. Ejecutar `pnpm run db:status`; aplicar migraciones con `pnpm run db:migrate` si hay pendientes.
+5. Revisar las pantallas con `pnpm run dev`.
 6. Elegir el siguiente incremento entre las tareas pendientes.
 7. Actualizar este archivo, `docs/decisions.md` y los documentos afectados al terminar.
 

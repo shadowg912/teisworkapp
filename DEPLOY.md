@@ -30,14 +30,14 @@ Esta guía explica cómo poner en producción la aplicación para que tanto la *
                                       └───────────────┘
 ```
 
-## Requisitos del servidor
+### Nota sobre accesos
 
-- **Servidor Linux** con acceso root o sudo.
-- **Node.js 22+** y **npm** (para el backend).
-- **PostgreSQL 17** con `wal_level = logical` (requisito de PowerSync).
-- **Docker** (opcional, para desplegar PowerSync).
-- **Nginx** (opcional, recomendado para SSL/reverse proxy).
-- Un dominio o IP pública accesible desde la web y desde dispositivos Android.
+- **No utilizar Tailscale Funnel.**
+- **No abrir puertos en el router.**
+- **No asumir dominio público.**
+- **No exponer PostgreSQL directamente a Internet.**
+- El acceso a la aplicación y al backend se realiza dentro de la red privada de Tailscale.
+- Nginx funciona como reverse proxy para tráfico HTTP/HHTPS dentro de la tailnet.
 
 ---
 
@@ -74,9 +74,8 @@ GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO shadow;
 Desde el repositorio, con el archivo `.env` configurado:
 
 ```bash
-cd /home/shadow/teisworkapp
-npm run db:migrate
-npm run db:status
+pnpm db:migrate
+pnpm db:status
 ```
 
 Esto crea las tablas: `accounts`, `goals`, `goal_entries`, `financial_movements`, `products`, `stock_movements`, `users`, `schema_migrations` y la vista `inventory_balances`.
@@ -101,14 +100,14 @@ Edita `backend/.env`:
 ```env
 DB_URL=postgresql://100.93.3.29:5432/teisworkapp
 DB_USER=shadow
-DB_PASSWORD=J3sk0921
+DB_PASSWORD=<DB_PASSWORD>
 
 PORT=3333
 HOST=0.0.0.0
 NODE_ENV=production
 
-SESSION_SECRET=cambia_este_secreto_por_algo_largo_y_aleatorio
-JWT_SECRET=cambia_este_jwt_secret_por_algo_largo_y_aleatorio
+SESSION_SECRET=<SESSION_SECRET>
+JWT_SECRET=<JWT_SECRET>
 
 CORS_ORIGIN=https://tu-dominio.com
 ```
@@ -119,8 +118,8 @@ CORS_ORIGIN=https://tu-dominio.com
 
 ```bash
 cd /home/shadow/teisworkapp/backend
-npm install
-npm run typecheck   # verifica que no hay errores de tipos
+pnpm install
+pnpm run typecheck   # verifica que no hay errores de tipos
 ```
 
 ### 2.3 Ejecutar el backend
@@ -128,20 +127,10 @@ npm run typecheck   # verifica que no hay errores de tipos
 Para desarrollo (no usar en producción):
 
 ```bash
-npm run dev
+pnpm run dev
 ```
 
-Para producción, usa un gestor de procesos como **PM2** o **systemd**:
-
-#### Con PM2 (recomendado)
-
-```bash
-npm install -g pm2
-cd /home/shadow/teisworkapp/backend
-pm2 start npm --name "teis-backend" -- run start
-pm2 save
-pm2 startup
-```
+Para producción, usa un gestor de procesos como **systemd** (PM2 no forma parte de la arquitectura aprobada):
 
 #### Con systemd
 
@@ -156,7 +145,7 @@ After=network.target postgresql.service
 Type=simple
 WorkingDirectory=/home/shadow/teisworkapp/backend
 EnvironmentFile=/home/shadow/teisworkapp/backend/.env
-ExecStart=/usr/bin/npm run start
+ExecStart=/usr/bin/pnpm run start
 Restart=always
 User=shadow
 
@@ -196,8 +185,8 @@ docker run -d \
   --name powersync \
   --restart unless-stopped \
   -p 8080:8080 \
-  -e DATABASE_URL="postgresql://shadow:J3sk0921@100.93.3.29:5432/teisworkapp" \
-  -e POWERSYNC_JWT_SECRET="cambia_este_jwt_secret_por_algo_largo_y_aleatorio" \
+  -e DATABASE_URL="postgresql://shadow:<credencial_base_de_datos>@100.93.3.29:5432/teisworkapp" \
+  -e POWERSYNC_JWT_SECRET="<JWT_SECRET>" \
   ghcr.io/powersync-ja/powersync-server:latest
 ```
 
@@ -234,7 +223,7 @@ Si usas Nginx en el mismo servidor que el backend, puedes usar rutas relativas o
 
 ```bash
 cd /home/shadow/teisworkapp
-npm run build
+pnpm run build
 ```
 
 Esto genera la carpeta `dist/` con archivos estáticos (HTML, JS, CSS).
@@ -324,7 +313,7 @@ export default config;
 
 ```bash
 cd /home/shadow/teisworkapp
-npm run build
+pnpm run build
 npx cap sync android
 npx cap open android
 ```
@@ -335,7 +324,7 @@ En Android Studio, compila el APK o el AAB y instálalo en el dispositivo.
 
 ### 5.3 Variables de entorno para Android
 
-La app lee `VITE_API_URL` y `VITE_POWERSYNC_URL` en tiempo de compilación. Asegúrate de que `.env` tenga los valores correctos antes de `npm run build` y `npx cap sync`.
+La app lee `VITE_API_URL` y `VITE_POWERSYNC_URL` en tiempo de compilación. Asegúrate de que `.env` tenga los valores correctos antes de `pnpm run build` y `npx cap sync`.
 
 ---
 
@@ -345,7 +334,7 @@ La app lee `VITE_API_URL` y `VITE_POWERSYNC_URL` en tiempo de compilación. Aseg
 
 1. El usuario abre la web o la app móvil.
 2. Si no hay sesión, se redirige a `/auth` (pantalla de login).
-3. El usuario escribe email y contraseña (ej. `shadow` / `J3sk0921`).
+3. El usuario escribe email y contraseña (ej. `shadow` / `<credencial_base_de_datos>`).
 4. El frontend llama a `POST /auth/login` del backend.
 5. El backend valida con bcrypt, genera un JWT y lo devuelve.
 6. El frontend guarda el JWT en memoria y lo envía en el header `Authorization: Bearer <token>` de cada petición posterior.
@@ -373,11 +362,11 @@ La app lee `VITE_API_URL` y `VITE_POWERSYNC_URL` en tiempo de compilación. Aseg
 
 - [ ] PostgreSQL con `wal_level = logical` y reiniciado.
 - [ ] Usuario de PostgreSQL con privilegios de replicación.
-- [ ] Migraciones aplicadas (`npm run db:migrate`).
+- [ ] Migraciones aplicadas (`pnpm db:migrate`).
 - [ ] `backend/.env` con `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `SESSION_SECRET`, `CORS_ORIGIN`.
-- [ ] Backend corriendo en puerto 3333 (PM2 o systemd).
+- [ ] Backend corriendo en puerto 3333 (systemd).
 - [ ] `.env` del frontend con `VITE_API_URL` y `VITE_POWERSYNC_URL`.
-- [ ] Frontend construido (`npm run build`) y servido por Nginx.
+- [ ] Frontend construido (`pnpm run build`) y servido por Nginx.
 - [ ] Nginx configurado con proxy a `/api` y `/docs`.
 - [ ] SSL/HTTPS activo (Certbot).
 - [ ] PowerSync servidor corriendo (Docker, puerto 8080).
@@ -392,28 +381,28 @@ La app lee `VITE_API_URL` y `VITE_POWERSYNC_URL` en tiempo de compilación. Aseg
 ```bash
 # Backend
 cd /home/shadow/teisworkapp/backend
-npm install
-npm run typecheck
-npm run start          # o pm2 start npm -- run start
+pnpm install
+pnpm run typecheck
+pnpm run start          # o systemd start teis-backend
 
 # Frontend
 cd /home/shadow/teisworkapp
-npm install
-npm run build          # genera dist/
+pnpm install
+pnpm run build          # genera dist/
 
 # Migraciones
-npm run db:migrate
-npm run db:status
+pnpm db:migrate
+pnpm db:status
 
 # Android
-npm run build
+pnpm run build
 npx cap sync android
 npx cap open android
 
 # PowerSync (Docker)
 docker run -d --name powersync -p 8080:8080 \
-  -e DATABASE_URL="postgresql://shadow:J3sk0921@100.93.3.29:5432/teisworkapp" \
-  -e POWERSYNC_JWT_SECRET="cambia_este_secreto" \
+  -e DATABASE_URL="postgresql://shadow:<credencial_base_de_datos>@100.93.3.29:5432/teisworkapp" \
+  -e POWERSYNC_JWT_SECRET="<POWERSYNC_JWT_SECRET>" \
   ghcr.io/powersync-ja/powersync-server:latest
 ```
 
@@ -428,4 +417,3 @@ docker run -d --name powersync -p 8080:8080 \
 | CORS error en el móvil | Asegúrate de que `CORS_ORIGIN` en `backend/.env` incluya el dominio de la app/web. |
 | PowerSync no sincroniza | Verifica que `wal_level = logical` esté activo en PostgreSQL y que el servidor PowerSync tenga acceso a la base de datos. |
 | Android no conecta | En emulador usa `10.0.2.2:3333`; en dispositivo físico usa la IP pública del servidor. Verifica que el puerto 3333 esté accesible (firewall). |
-ci

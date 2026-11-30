@@ -11,6 +11,8 @@ Frontend y fundamentos visuales (DLS) implementados, sin datos de demostración.
 - Tema oscuro predeterminado, con tema claro manual.
 - Persistencia local provisional: `localStorage` + outbox (`src/services/local/`).
 - Base central: PostgreSQL con migraciones SQL en `db/`.
+- Package manager: **pnpm 12.23.0**.
+- PowerSync cliente configurado, servidor pendiente de despliegue.
 
 Pantallas disponibles:
 
@@ -32,20 +34,21 @@ Pantallas disponibles:
 ## Requisitos
 
 - Node.js 20.19+ o 22.12+ (desarrollado con Node 22).
-- npm.
+- **pnpm 12.23.0**.
 - Para compilar Android: Android Studio con SDK 36 y Java 21.
 
 ## Comandos
 
 ```bash
-npm install        # instalar dependencias
-npm run dev        # servidor de desarrollo (http://localhost:5173)
-npm run build      # verificación de tipos + compilación de producción
-npm run preview    # servir la compilación de producción
-npm run typecheck  # solo verificación de tipos
-npm test           # pruebas con Vitest
-npm run db:migrate # aplica migraciones PostgreSQL (.env requerido)
-npm run db:status  # estado de las migraciones
+pnpm install        # instalar dependencias
+pnpm run dev        # servidor de desarrollo (http://localhost:5173)
+pnpm run build      # verificación de tipos + compilación de producción
+pnpm run preview    # servir la compilación de producción
+pnpm run typecheck  # solo verificación de tipos
+pnpm test           # pruebas con Vitest
+pnpm test:watch     # modo watch de pruebas
+pnpm db:migrate     # aplica migraciones PostgreSQL (.env requerido)
+pnpm db:status      # estado de las migraciones
 ```
 
 ## Estructura
@@ -71,9 +74,9 @@ Cada módulo contiene su pantalla, sus formularios y las reglas de cálculo en `
 El proyecto nativo ya está generado en `android/` y se sincroniza con:
 
 ```bash
-npm run build
-npx cap sync android
-npm run cap:android   # abre Android Studio
+pnpm run build
+pnpm cap:sync android
+pnpm cap:android   # abre Android Studio
 ```
 
 La compilación Android no se ha verificado en este entorno porque el SDK de Android no está instalado (`ANDROID_HOME` sin definir).
